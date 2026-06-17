@@ -3,1228 +3,528 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SberDevices Warper | PRO Studio</title>
-    <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400&display=swap" rel="stylesheet">
+    <title>Проект Луна</title>
+    <meta name="description" content="Проект Луна — тихое место, где небо никогда не спит.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-element: #F5F5F7; 
-            --border-color: #EBEBEB; 
-            --accent-blue: #005BFF;
-            --text-main: #080808; 
-            --text-muted: #8E8E93;
-            --font-ui: 'Onest', sans-serif;
+            --font-ui: 'Onest', system-ui, -apple-system, sans-serif;
+            /* Длительность полного цикла неба */
+            --sky-cycle: 48s;
         }
 
-/* Базовая настройка */
-* { box-sizing: border-box; font-family: var(--font-ui); font-weight: 400; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-ui); }
 
-/* Иерархия Onest */
-.section-title { font-size: 16px; font-weight: 600; } /* SemiBold для заголовков */
-.tab-btn { font-size: 13px; font-weight: 500; }      /* Medium для кнопок */
-.btn-export { font-size: 14px; font-weight: 500; }   /* Medium для экспорта */
-
-/* Принудительно убираем все жирные (700+) стили, если они остались */
-h1, h2, h3, b, strong { font-weight: 600 !important; }
-
-        * { box-sizing: border-box; font-family: var(--font-ui); }
-        body { margin: 0; padding: 0; background: var(--bg-element); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
-
-        /* Сайдбар */
-        .sidebar { width: 440px; flex-shrink: 0; background: #fff; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; overflow-y: auto; padding: 24px; gap: 24px; z-index: 10; position: relative; }
-        .sidebar::-webkit-scrollbar { width: 6px; }
-        .sidebar::-webkit-scrollbar-thumb { background: #D1D1D6; border-radius: 3px; }
-
-        /* Вкладки */
-        .tabs { display: flex; background: var(--bg-element); border-radius: 12px; padding: 4px; }
-        .tab-btn { flex: 1; padding: 10px; text-align: center; border-radius: 8px; border: none; background: transparent; cursor: pointer; font-weight: 600; color: var(--text-muted); transition: 0.2s; font-size: 13px; }
-        .tab-btn.active { background: #fff; color: var(--text-main); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-
-        /* Типографика и элементы интерфейса */
-        .section-title { font-size: 16px; font-weight: 700; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin: 0 0 8px 0; }
-        .description { font-size: 13px; color: var(--text-muted); line-height: 1.4; margin: 0 0 16px 0; }
-        
-        .control-group { margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
-        .control-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; }
-        .control-row span:last-child { color: var(--accent-blue); font-variant-numeric: tabular-nums; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-        input[type="range"] { width: 100%; accent-color: var(--accent-blue); height: 4px; background: #E5E5EA; border-radius: 2px; appearance: none; cursor: pointer; }
-        input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; background: #fff; border: 2px solid var(--accent-blue); border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-
-        textarea, select { width: 100%; background: var(--bg-element); border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; resize: none; text-align: center; }
-        textarea:focus, select:focus { border-color: var(--accent-blue); background: #fff; }
-
-        /* Красивые Color Pickers */
-        .color-picker-wrapper { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border-color); padding: 6px 10px; border-radius: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.02); transition: 0.2s; }
-        .color-picker-wrapper:focus-within { border-color: var(--accent-blue); }
-        .color-picker-wrapper input[type="color"] { width: 24px; height: 24px; border-radius: 6px; cursor: pointer; border: none; padding: 0; background: none; flex-shrink: 0; outline: none; }
-        .color-picker-wrapper input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-        .color-picker-wrapper input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; }
-        .color-hex { font-family: monospace; font-size: 13px; color: var(--text-main); text-transform: uppercase; width: 100%; border: none; outline: none; background: transparent; padding: 0; margin: 0; text-align: left; }
-
-        .file-upload-btn { display: inline-flex; justify-content: center; align-items: center; background: #fff; border: 1px dashed var(--accent-blue); border-radius: 12px; padding: 24px; font-size: 14px; font-weight: 600; cursor: pointer; text-align: center; width: 100%; transition: 0.2s; color: var(--accent-blue); }
-        .file-upload-btn.small { padding: 12px; font-size: 13px; border-color: #A1A1AA; color: var(--text-main); background: var(--bg-element); border-radius: 10px; }
-        .file-upload-btn:hover { background: #F0F4FF; border-color: var(--accent-blue); color: var(--accent-blue); }
-        input[type="file"] { display: none; }
-
-        /* Кнопки пресетов — карточный стиль с акцентным активным состоянием */
-        .presets-wrapper { display: flex; gap: 8px; margin-bottom: 12px; }
-        .presets-wrapper.wrap { flex-wrap: wrap; }
-        .preset-btn {
-            flex: 1;
-            min-width: 0;
-            background: #fff;
-            border: 1.5px solid var(--border-color);
-            border-radius: 10px;
-            padding: 11px 8px;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-main);
-            cursor: pointer;
-            transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
-            text-align: center;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-            position: relative;
-            white-space: nowrap;
+        html, body {
+            height: 100%;
             overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .preset-btn:hover {
-            border-color: var(--accent-blue);
-            color: var(--accent-blue);
-            background: #F4F7FF;
-            box-shadow: 0 2px 8px rgba(0, 91, 255, 0.08);
-        }
-        .preset-btn:active { transform: scale(0.97); }
-        .preset-btn.is-active {
-            border-color: var(--accent-blue);
-            color: var(--accent-blue);
-            background: linear-gradient(180deg, #EEF3FF 0%, #DDE7FF 100%);
-            box-shadow: 0 1px 0 rgba(0, 91, 255, 0.08) inset, 0 2px 8px rgba(0, 91, 255, 0.12);
-        }
-        .preset-btn.is-active::before {
-            content: '';
-            position: absolute;
-            top: 6px;
-            right: 8px;
-            width: 6px;
-            height: 6px;
-            background: var(--accent-blue);
-            border-radius: 50%;
-            box-shadow: 0 0 0 2px rgba(0, 91, 255, 0.15);
-        }
-
-        /* Кнопки экспорта */
-        .export-group { display: flex; gap: 8px; margin-top: auto; }
-        .btn-export { background: var(--accent-blue); color: #fff; border: none; padding: 16px; border-radius: 12px; font-weight: 600; font-size: 15px; cursor: pointer; flex: 1; transition: 0.1s; display: flex; justify-content: center; align-items: center; gap: 6px; }
-        .btn-export:active { transform: scale(0.98); }
-        .btn-export.secondary { background: var(--bg-element); color: var(--text-main); border: 1px solid var(--border-color); }
-        .btn-export.secondary:hover { background: #E5E5EA; }
-
-        /* Рабочая сцена */
-        .viewport { flex-grow: 1; display: flex; justify-content: center; align-items: center; overflow: hidden; background: radial-gradient(circle at center, #ffffff 0%, #E5E5EA 100%); position: relative; }
-
-        /* Визуальная рамка «Область экспорта» */
-        #export-frame {
-            position: absolute;
-            border: 2px dashed var(--accent-blue);
-            border-radius: 6px;
-            pointer-events: none;
-            z-index: 6;
-            box-sizing: border-box;
-            display: none;
-            transition: opacity 0.15s ease;
-        }
-        #export-frame.is-visible { display: block; }
-        #export-frame::before {
-            content: 'Область экспорта';
-            position: absolute;
-            top: -26px;
-            left: 0;
-            background: var(--accent-blue);
+            background: #070b1f;
             color: #fff;
-            font-size: 11px;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 6px;
-            letter-spacing: 0.02em;
-            white-space: nowrap;
-            box-shadow: 0 2px 6px rgba(0, 91, 255, 0.22);
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
         }
-        
-        /* КОНТЕЙНЕР ДЛЯ ЭКСПОРТА */
-        #export-container { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; overflow: visible; }
-        
-        #grid-floor { position: absolute; width: 4000px; height: 4000px; background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); background-size: 50px 50px; background-position: center; transform: translateY(250px) rotateX(90deg); opacity: 0.6; pointer-events: none; z-index: 0; }
-        
-        #transform-wrapper { transform-style: preserve-3d; will-change: transform; z-index: 2; position: relative; }
-        
-        /* УБРАЛ ТЕНЬ, как ты и просил */
-        #sticker-target { position: relative; display: inline-flex; justify-content: center; align-items: center; } 
-        
-        /* Слои */
-        #content-layer { position: relative; z-index: 2; font-family: var(--font-sticker); font-weight: 900; line-height: 1.1; white-space: pre-wrap; text-align: center; display: flex; justify-content: center; align-items: center; transition: padding 0.1s ease; }
-        #text-layer { display: block; white-space: pre-wrap; transform-origin: center; }
-        #custom-svg-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-        #custom-svg-layer svg { width: 100%; height: 100%; display: block; overflow: visible; }
-        #custom-svg-layer path, #custom-svg-layer rect, #custom-svg-layer polygon, #custom-svg-layer circle, #custom-svg-layer ellipse, #custom-svg-layer polyline { fill: var(--custom-svg-fill) !important; transition: fill 0.2s; }
-        
-        #pure-svg-layer { display: block; width: auto; height: auto; }
-        #pure-svg-layer svg { width: auto; height: auto; max-width: min(900px, 72vw); max-height: 72vh; display: block; overflow: visible; }
+
+        /* ===== НЕБО ===== */
+        .sky {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .sky-layer {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            will-change: opacity;
+            animation: skyphase var(--sky-cycle) linear infinite;
+        }
+
+        /* Каждый слой смещён на четверть цикла, чтобы плавно перетекать */
+        .sky-night   { animation-delay: calc(var(--sky-cycle) *  0);    background: linear-gradient(180deg, #050816 0%, #0c1130 38%, #1a1442 70%, #2a1d52 100%); }
+        .sky-morning { animation-delay: calc(var(--sky-cycle) * -0.25); background: linear-gradient(180deg, #4a73a8 0%, #9fb6d6 30%, #f6b89a 66%, #ffe2c2 100%); }
+        .sky-day     { animation-delay: calc(var(--sky-cycle) * -0.50); background: linear-gradient(180deg, #1e6fd6 0%, #4d9fef 42%, #9ed3ff 78%, #d6efff 100%); }
+        .sky-evening { animation-delay: calc(var(--sky-cycle) * -0.75); background: linear-gradient(180deg, #1a1a4e 0%, #6b3aa0 34%, #d65a72 64%, #ff9d6c 86%, #ffd29e 100%); }
+
+        @keyframes skyphase {
+            0%   { opacity: 1; }
+            12%  { opacity: 1; }
+            25%  { opacity: 0; }
+            75%  { opacity: 0; }
+            88%  { opacity: 1; }
+            100% { opacity: 1; }
+        }
+
+        /* Звёзды — живут в собственном слое, который виден только ночью */
+        .stars {
+            position: absolute;
+            inset: 0;
+            animation: skyphase var(--sky-cycle) linear infinite;
+            animation-delay: 0s;
+            will-change: opacity;
+        }
+        .star {
+            position: absolute;
+            border-radius: 50%;
+            background: #fff;
+            animation: twinkle var(--tw, 4s) ease-in-out infinite;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: var(--min, .25); transform: scale(.8); }
+            50%      { opacity: 1; transform: scale(1.15); }
+        }
+
+        /* Падающая звезда */
+        .shooting {
+            position: absolute;
+            width: 140px;
+            height: 1.5px;
+            background: linear-gradient(90deg, rgba(255,255,255,0), #fff);
+            border-radius: 50%;
+            filter: drop-shadow(0 0 6px rgba(255,255,255,.8));
+            transform: rotate(18deg);
+            animation: shoot 1.1s ease-in forwards;
+        }
+        @keyframes shoot {
+            0%   { opacity: 0; transform: translate(0,0) rotate(18deg) scaleX(.2); }
+            12%  { opacity: 1; }
+            100% { opacity: 0; transform: translate(420px, 140px) rotate(18deg) scaleX(1); }
+        }
+
+        /* Луна — мягко светит ночью */
+        .moon {
+            position: absolute;
+            top: 14%;
+            right: 16%;
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 32%, #fdfdf7 0%, #e7e6dd 55%, #cfcdbf 100%);
+            box-shadow:
+                0 0 50px 12px rgba(255, 255, 240, .35),
+                inset -14px -10px 26px rgba(120,120,110,.45);
+            animation: skyphase var(--sky-cycle) linear infinite;
+            animation-delay: 0s;
+        }
+        .moon::before, .moon::after {
+            content: ''; position: absolute; border-radius: 50%;
+            background: rgba(150, 148, 134, .35); box-shadow: inset -2px -2px 4px rgba(110,108,96,.4);
+        }
+        .moon::before { width: 20px; height: 20px; top: 22px; left: 26px; }
+        .moon::after  { width: 13px; height: 13px; top: 50px; left: 52px; }
+
+        /* Солнце — днём */
+        .sun {
+            position: absolute;
+            top: 16%;
+            left: 18%;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 50%, #fffefb 0%, #fff3c4 45%, #ffd97a 100%);
+            box-shadow: 0 0 80px 28px rgba(255, 224, 150, .55), 0 0 160px 60px rgba(255, 210, 120, .25);
+            animation: skyphase var(--sky-cycle) linear infinite;
+            animation-delay: calc(var(--sky-cycle) * -0.50);
+        }
+
+        /* Облака — мягко проявляются днём */
+        .clouds {
+            position: absolute; inset: 0;
+            animation: skyphase var(--sky-cycle) linear infinite;
+            animation-delay: calc(var(--sky-cycle) * -0.50);
+        }
+        .cloud {
+            position: absolute;
+            background: rgba(255,255,255,.8);
+            border-radius: 100px;
+            filter: blur(6px);
+            animation: drift var(--cd, 80s) linear infinite;
+        }
+        .cloud::before, .cloud::after {
+            content: ''; position: absolute; background: inherit; border-radius: 100px;
+        }
+        @keyframes drift {
+            from { transform: translateX(-20vw); }
+            to   { transform: translateX(120vw); }
+        }
+
+        /* Виньетка для читаемости текста на любом небе */
+        .vignette {
+            position: absolute; inset: 0;
+            background: radial-gradient(120% 90% at 50% 42%, transparent 40%, rgba(0,0,0,.28) 100%);
+            pointer-events: none;
+        }
+
+        /* ===== ЦЕНТР ===== */
+        .hero {
+            position: relative;
+            z-index: 5;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            animation: rise 1.4s cubic-bezier(.2,.7,.2,1) both;
+        }
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero .eyebrow {
+            font-size: clamp(11px, 1.4vw, 13px);
+            font-weight: 500;
+            letter-spacing: .42em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,.78);
+            margin-bottom: 22px;
+            padding-left: .42em;
+            text-shadow: 0 1px 8px rgba(0,0,0,.35);
+        }
+
+        .hero h1 {
+            font-size: clamp(48px, 11vw, 132px);
+            font-weight: 200;
+            line-height: .98;
+            letter-spacing: -.02em;
+            color: #fff;
+            text-shadow: 0 2px 40px rgba(0,0,0,.35), 0 1px 4px rgba(0,0,0,.25);
+        }
+        .hero h1 b { font-weight: 600; }
+
+        .hero p {
+            margin-top: 24px;
+            max-width: 540px;
+            font-size: clamp(14px, 1.7vw, 18px);
+            font-weight: 300;
+            line-height: 1.6;
+            color: rgba(255,255,255,.86);
+            text-shadow: 0 1px 14px rgba(0,0,0,.35);
+        }
+
+        /* ===== ВИДЖЕТ ВРЕМЯ + ПОГОДА (сбоку) ===== */
+        .widget {
+            position: fixed;
+            top: 22px;
+            right: 22px;
+            z-index: 20;
+            min-width: 224px;
+            padding: 16px 18px;
+            border-radius: 20px;
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.22);
+            box-shadow: 0 8px 32px rgba(0,0,0,.25);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            color: #fff;
+            animation: rise 1.4s cubic-bezier(.2,.7,.2,1) .2s both;
+        }
+        .widget .time {
+            font-size: 34px;
+            font-weight: 500;
+            line-height: 1;
+            letter-spacing: .01em;
+            font-variant-numeric: tabular-nums;
+        }
+        .widget .time .sec { font-size: 18px; font-weight: 400; opacity: .7; }
+        .widget .date {
+            margin-top: 6px;
+            font-size: 13px;
+            font-weight: 400;
+            color: rgba(255,255,255,.78);
+            text-transform: capitalize;
+        }
+        .widget .wx {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255,255,255,.18);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .widget .wx-icon { font-size: 30px; line-height: 1; }
+        .widget .wx-temp { font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums; }
+        .widget .wx-meta { display: flex; flex-direction: column; gap: 2px; }
+        .widget .wx-desc { font-size: 12.5px; color: rgba(255,255,255,.82); }
+        .widget .wx-city { font-size: 12px; color: rgba(255,255,255,.62); display: flex; align-items: center; gap: 4px; }
+        .widget .wx-loading { font-size: 12.5px; color: rgba(255,255,255,.7); }
+
+        /* ===== НАВБАР (заблюренный, снизу) ===== */
+        .navbar {
+            position: fixed;
+            left: 50%;
+            bottom: 26px;
+            transform: translateX(-50%);
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px;
+            border-radius: 22px;
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.22);
+            box-shadow: 0 10px 40px rgba(0,0,0,.3);
+            backdrop-filter: blur(22px) saturate(170%);
+            -webkit-backdrop-filter: blur(22px) saturate(170%);
+            animation: rise 1.4s cubic-bezier(.2,.7,.2,1) .35s both;
+        }
+        .nav-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            color: rgba(255,255,255,.82);
+            text-decoration: none;
+            transition: background .2s ease, color .2s ease, transform .15s ease;
+        }
+        .nav-item svg { width: 23px; height: 23px; }
+        .nav-item:hover { background: rgba(255,255,255,.18); color: #fff; transform: translateY(-2px); }
+        .nav-item:active { transform: translateY(0) scale(.95); }
+        .nav-item.active { background: rgba(255,255,255,.92); color: #1a1442; }
+        .nav-item .tip {
+            position: absolute;
+            bottom: calc(100% + 12px);
+            left: 50%;
+            transform: translateX(-50%) translateY(6px);
+            background: rgba(20,20,30,.82);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 6px 10px;
+            border-radius: 9px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .18s ease, transform .18s ease;
+            backdrop-filter: blur(6px);
+        }
+        .nav-item:hover .tip { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .nav-sep { width: 1px; height: 28px; background: rgba(255,255,255,.22); margin: 0 4px; }
+
+        @media (max-width: 560px) {
+            .widget { top: 16px; right: 16px; min-width: 0; padding: 12px 14px; }
+            .widget .time { font-size: 28px; }
+            .nav-item { width: 44px; height: 44px; }
+            .navbar { bottom: 18px; }
+            .moon, .sun { width: 64px; height: 64px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .sky-layer, .stars, .moon, .sun, .clouds { animation: none; }
+            .sky-night { opacity: 1; }
+            .stars, .moon { opacity: 1; }
+        }
     </style>
 </head>
 <body>
-    <div class="sidebar">
-        
-        <div class="tabs">
-            <button class="tab-btn active" id="tab-pure" onclick="setMode('pure')">Готовый макет</button>
-            <button class="tab-btn" id="tab-gen" onclick="setMode('generator')">Генератор</button>
-        </div>
+    <!-- Небо -->
+    <div class="sky" aria-hidden="true">
+        <div class="sky-layer sky-night"></div>
+        <div class="sky-layer sky-morning"></div>
+        <div class="sky-layer sky-day"></div>
+        <div class="sky-layer sky-evening"></div>
 
-        <div id="mode-pure">
-            <div class="section-title">Импорт дизайна</div>
-            <p class="description">Загрузите финальный SVG-файл с готовым текстом и плашкой из Figma. Настройте идеальный 3D-ракурс для макета.</p>
-            
-            <div class="control-group">
-                <label class="file-upload-btn">
-                    <span id="pure-svg-label">+ Загрузить макет (.svg)</span>
-                    <input type="file" id="pureSvgInput" accept=".svg">
-                </label>
-            </div>
-
-        </div>
-
-        <div id="mode-generator" style="display: none;">
-            <div class="section-title">Ассеты</div>
-            <div class="grid-2">
-                <div class="control-group">
-                    <label class="file-upload-btn small">
-                        <span id="font-name-label" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%;">🔤 Шрифт</span>
-                        <input type="file" id="fontInput" accept=".ttf,.otf,.woff,.woff2">
-                    </label>
-                </div>
-                <div class="control-group">
-                    <label class="file-upload-btn small">
-                        <span id="svg-name-label" style="display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%;">💠 SVG Фон</span>
-                        <input type="file" id="customShapeInput" accept=".svg">
-                    </label>
-                </div>
-            </div>
-
-            <div class="section-title" style="margin-top: 15px;">Текст и Цвета</div>
-            <div class="control-group">
-                <textarea id="gText" rows="2">СКИДКА 99%\nНА ТЕЛЕВИЗОР</textarea>
-            </div>
-            <div class="grid-2">
-                <div class="control-group">
-                    <label class="control-row"><span>Фон</span></label>
-                    <div class="color-picker-wrapper">
-                        <input type="color" id="gBg" value="#54FF45">
-                        <input type="text" class="color-hex" id="gBgHex" value="#54FF45">
-                    </div>
-                </div>
-                <div class="control-group">
-                    <label class="control-row"><span>Текст</span></label>
-                    <div class="color-picker-wrapper">
-                        <input type="color" id="gTc" value="#000000">
-                        <input type="text" class="color-hex" id="gTcHex" value="#000000">
-                    </div>
-                </div>
-            </div>
-            
-            <div class="control-group" style="margin-top: 10px;">
-                <label class="control-row"><span>Размер текста</span><span id="v-fs">65px</span></label>
-                <input type="range" id="gFs" min="20" max="100" value="65">
-            </div>
-
-            <div class="control-group">
-                <label class="control-row"><span>Отступы</span><span id="v-pad">70px</span></label>
-                <input type="range" id="gPad" min="0" max="150" value="70">
-            </div>
-
-            <div class="grid-2">
-                <div class="control-group">
-                    <label class="control-row"><span>Сжатие / расширение</span><span id="v-stretch">100%</span></label>
-                    <input type="range" id="gStretch" min="60" max="140" value="100">
-                </div>
-                <div class="control-group">
-                    <label class="control-row"><span>Отступ снизу</span><span id="v-pad-bottom">0px</span></label>
-                    <input type="range" id="gPadBottom" min="-40" max="120" value="0">
-                </div>
-            </div>
-
-            <div class="grid-2">
-                <div class="control-group">
-                    <label class="control-row"><span>Кернинг</span><span id="v-kerning">-2px</span></label>
-                    <input type="range" id="gKerning" min="-10" max="10" value="-2">
-                </div>
-                <div class="control-group">
-                    <label class="control-row"><span>Спейсинг</span><span id="v-spacing">1.1</span></label>
-                    <input type="range" id="gSpacing" min="0.7" max="1.8" step="0.05" value="1.1">
-                </div>
-            </div>
-
-            <div class="section-title" style="margin-top: 15px;">Пресеты генератора</div>
-            <div class="presets-wrapper wrap">
-                <button class="preset-btn" data-gen-preset="compact" onclick="applyGeneratorPreset('compact')">Компакт</button>
-                <button class="preset-btn" data-gen-preset="balanced" onclick="applyGeneratorPreset('balanced')">База</button>
-                <button class="preset-btn" data-gen-preset="poster" onclick="applyGeneratorPreset('poster')">Постер</button>
-            </div>
-        </div>
-
-        <div style="border-top: 1px solid var(--border-color); padding-top: 20px; margin-top: 15px;">
-            <div class="section-title">Настройки пространства</div>
-
-            <div class="presets-wrapper wrap">
-                <button class="preset-btn" data-view-preset="front" onclick="applyPreset(0, 0, 900, 1.0, 'front')">Фронт</button>
-                <button class="preset-btn" data-view-preset="layout" onclick="applyPreset(5, -19, 800, 1.0, 'layout')">Макет</button>
-                <button class="preset-btn" data-view-preset="dynamic" onclick="applyPreset(15, -30, 600, 1.0, 'dynamic')">Динамика</button>
-            </div>
-            
-            <div class="control-group">
-                <label class="control-row"><span>Масштаб (Zoom)</span><span id="v-scale">1.0x</span></label>
-                <input type="range" id="sScale" min="0.2" max="3" step="0.1" value="1">
-            </div>
-
-            <div class="control-group">
-                <label class="control-row"><span>Глубина перспективы</span><span id="v-persp">800px</span></label>
-                <input type="range" id="sPersp" min="100" max="2500" value="800">
-            </div>
-            
-            <div class="grid-2">
-                <div class="control-group">
-                    <label class="control-row"><span>Поворот X</span><span id="v-rx">5°</span></label>
-                    <input type="range" id="sRx" min="-85" max="85" value="5">
-                </div>
-                <div class="control-group">
-                    <label class="control-row"><span>Поворот Y</span><span id="v-ry">-19°</span></label>
-                    <input type="range" id="sRy" min="-85" max="85" value="-19">
-                </div>
-            </div>
-        </div>
-
-        <div class="export-group" id="export-actions">
-            <button class="btn-export secondary" id="btnSvg">В SVG</button>
-            <button class="btn-export" id="btnPng">Сохранить PNG</button>
-        </div>
+        <div class="stars" id="stars"></div>
+        <div class="moon"></div>
+        <div class="sun"></div>
+        <div class="clouds" id="clouds"></div>
+        <div class="vignette"></div>
     </div>
 
-    <div class="viewport">
-        <div id="grid-floor"></div>
-        <div id="export-frame"></div>
-
-        <div id="export-container">
-            <div id="transform-wrapper">
-                <div id="sticker-target">
-                    <div id="pure-svg-layer">
-                        <div style="padding: 40px 50px; background: #fff; border-radius: 20px; font-weight: 600; color: #080808; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center;">
-                            Загрузите SVG-макет в панели слева 👉
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- Виджет время + погода -->
+    <aside class="widget" id="widget">
+        <div class="time" id="time">--:--<span class="sec">00</span></div>
+        <div class="date" id="date">—</div>
+        <div class="wx" id="wx">
+            <div class="wx-loading">Определяем погоду…</div>
         </div>
-    </div>
+    </aside>
+
+    <!-- Центр -->
+    <main class="hero">
+        <div class="eyebrow">Тихое небо · Always Online</div>
+        <h1>Проект&nbsp;<b>Луна</b></h1>
+        <p>Место, где небо никогда не спит. Наблюдайте, как ночь со звёздами сменяется рассветом, день растворяется в закате — и всё начинается заново.</p>
+    </main>
+
+    <!-- Навбар -->
+    <nav class="navbar">
+        <a class="nav-item active" href="index.html" aria-label="Главная">
+            <span class="tip">Главная</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+        </a>
+        <a class="nav-item" href="studio.html" aria-label="Студия">
+            <span class="tip">Студия</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5 19.5 9.5"/><path d="M5 19l1-4 9.5-9.5a2.12 2.12 0 0 1 3 3L9 18l-4 1Z"/></svg>
+        </a>
+        <a class="nav-item" href="#" aria-label="Галерея">
+            <span class="tip">Галерея</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg>
+        </a>
+        <a class="nav-item" href="#" aria-label="О проекте">
+            <span class="tip">О проекте</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+        </a>
+        <div class="nav-sep"></div>
+        <a class="nav-item" href="#" aria-label="Контакты">
+            <span class="tip">Контакты</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+        </a>
+    </nav>
 
     <script>
-        const exportContainer = document.getElementById('export-container');
-        const wrapper = document.getElementById('transform-wrapper');
-        const target = document.getElementById('sticker-target');
-        const pureLayer = document.getElementById('pure-svg-layer');
-        
-        let currentMode = 'pure';
-        let customBgSVG = null;
-        let pureFullSVG = null;
-        let customFontDataUrl = null;
-        const GENERATOR_PRESETS = {
-            compact: { fs: 56, pad: 44, padBottom: 0, kerning: -1, spacing: 1.05, stretch: 96, offX: 0, offY: -6 },
-            balanced: { fs: 65, pad: 70, padBottom: 0, kerning: -2, spacing: 1.1, stretch: 100, offX: 0, offY: -12 },
-            poster: { fs: 82, pad: 92, padBottom: 12, kerning: -3, spacing: 0.95, stretch: 104, offX: 0, offY: -10 }
-        };
-        let generatorPreset = { ...GENERATOR_PRESETS.balanced };
-        const EXPORT_PADDING = 64;
-        const EXPORT_SCALE = 2;
-
-        // Синхронизация Color Pickers
-        function syncColorPicker(inputId, hexId) {
-            const input = document.getElementById(inputId);
-            const hex = document.getElementById(hexId);
-            if(input && hex) {
-                input.addEventListener('input', (e) => { 
-                    hex.value = e.target.value.toUpperCase(); 
-                    if(currentMode === 'generator') renderScene();
-                });
-                hex.addEventListener('change', (e) => {
-                    let val = e.target.value;
-                    if(!val.startsWith('#')) val = '#' + val;
-                    if(/^#[0-9A-F]{6}$/i.test(val)) {
-                        input.value = val;
-                        if(currentMode === 'generator') renderScene();
-                    }
-                });
+        /* ===== Звёзды ===== */
+        (function buildStars() {
+            const layer = document.getElementById('stars');
+            const count = Math.min(190, Math.round(window.innerWidth * window.innerHeight / 7000));
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < count; i++) {
+                const s = document.createElement('span');
+                s.className = 'star';
+                const size = Math.random() < 0.85 ? (Math.random() * 1.6 + 0.6) : (Math.random() * 2.2 + 2);
+                s.style.width = s.style.height = size.toFixed(2) + 'px';
+                s.style.left = (Math.random() * 100).toFixed(2) + '%';
+                s.style.top = (Math.random() * 78).toFixed(2) + '%';
+                s.style.setProperty('--tw', (Math.random() * 4 + 2.5).toFixed(2) + 's');
+                s.style.setProperty('--min', (Math.random() * 0.4 + 0.1).toFixed(2));
+                s.style.animationDelay = (-Math.random() * 6).toFixed(2) + 's';
+                frag.appendChild(s);
             }
-        }
-        syncColorPicker('gBg', 'gBgHex');
-        syncColorPicker('gTc', 'gTcHex');
+            layer.appendChild(frag);
+        })();
 
-        function parseSvgLength(value) {
-            if (!value) return null;
-            const match = String(value).match(/-?\d*\.?\d+/);
-            return match ? Number(match[0]) : null;
-        }
+        /* ===== Падающие звёзды (живут в слое звёзд → видны только ночью) ===== */
+        (function shootingStars() {
+            const layer = document.getElementById('stars');
+            function spawn() {
+                const el = document.createElement('div');
+                el.className = 'shooting';
+                el.style.left = (Math.random() * 60).toFixed(1) + '%';
+                el.style.top = (Math.random() * 35).toFixed(1) + '%';
+                layer.appendChild(el);
+                setTimeout(() => el.remove(), 1200);
+                setTimeout(spawn, 4000 + Math.random() * 9000);
+            }
+            setTimeout(spawn, 3000);
+        })();
 
-        function sanitizeImportedSvg(svgEl) {
-            svgEl.querySelectorAll('script').forEach(node => node.remove());
-            [svgEl, ...svgEl.querySelectorAll('*')].forEach(node => {
-                [...node.attributes].forEach(attr => {
-                    const name = attr.name.toLowerCase();
-                    const value = attr.value.trim();
-                    if (name.startsWith('on') || ((name === 'href' || name === 'xlink:href') && /^javascript:/i.test(value))) {
-                        node.removeAttribute(attr.name);
-                    }
-                });
+        /* ===== Облака ===== */
+        (function buildClouds() {
+            const layer = document.getElementById('clouds');
+            const specs = [
+                { top: 16, w: 150, h: 42, dur: 90, delay: 0 },
+                { top: 30, w: 110, h: 32, dur: 120, delay: -40 },
+                { top: 9,  w: 190, h: 50, dur: 150, delay: -90 },
+                { top: 40, w: 130, h: 36, dur: 105, delay: -20 },
+            ];
+            specs.forEach(c => {
+                const el = document.createElement('div');
+                el.className = 'cloud';
+                el.style.top = c.top + '%';
+                el.style.width = c.w + 'px';
+                el.style.height = c.h + 'px';
+                el.style.setProperty('--cd', c.dur + 's');
+                el.style.animationDelay = c.delay + 's';
+                el.style.setProperty('--before', '');
+                el.innerHTML = '';
+                layer.appendChild(el);
+                el.style.boxShadow = `${c.w*0.28}px ${c.h*0.2}px 0 ${-c.h*0.1}px rgba(255,255,255,.8), ${-c.w*0.26}px ${c.h*0.22}px 0 ${-c.h*0.12}px rgba(255,255,255,.7)`;
             });
-        }
+        })();
 
-        function normalizeSvgSource(rawSvg) {
-            const doc = new DOMParser().parseFromString(rawSvg, 'image/svg+xml');
-            if (doc.querySelector('parsererror')) {
-                throw new Error('Не удалось прочитать SVG. Проверьте файл и попробуйте снова.');
+        /* ===== Часы ===== */
+        (function clock() {
+            const tEl = document.getElementById('time');
+            const dEl = document.getElementById('date');
+            const days = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+            const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+            function pad(n){ return n < 10 ? '0' + n : '' + n; }
+            function tick() {
+                const now = new Date();
+                tEl.innerHTML = `${pad(now.getHours())}:${pad(now.getMinutes())}<span class="sec">${pad(now.getSeconds())}</span>`;
+                dEl.textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+                dEl.style.textTransform = 'none';
             }
+            tick();
+            setInterval(tick, 1000);
+        })();
 
-            const svgEl = doc.querySelector('svg');
-            if (!svgEl) {
-                throw new Error('В файле не найден корневой тег <svg>.');
-            }
+        /* ===== Погода ===== */
+        (function weather() {
+            const wxEl = document.getElementById('wx');
 
-            sanitizeImportedSvg(svgEl);
-            svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-
-            let viewBox = svgEl.getAttribute('viewBox');
-            let width = parseSvgLength(svgEl.getAttribute('width'));
-            let height = parseSvgLength(svgEl.getAttribute('height'));
-
-            if (!viewBox && width && height) {
-                viewBox = `0 0 ${width} ${height}`;
-                svgEl.setAttribute('viewBox', viewBox);
-            }
-
-            if (viewBox) {
-                const parts = viewBox.trim().split(/[\s,]+/).map(Number);
-                if (parts.length === 4 && parts.every(Number.isFinite)) {
-                    width = width || parts[2];
-                    height = height || parts[3];
-                }
-            }
-
-            if (width) svgEl.setAttribute('width', String(width));
-            if (height) svgEl.setAttribute('height', String(height));
-            svgEl.setAttribute('preserveAspectRatio', svgEl.getAttribute('preserveAspectRatio') || 'xMidYMid meet');
-            svgEl.style.display = 'block';
-            svgEl.style.overflow = 'visible';
-
-            return {
-                markup: svgEl.outerHTML,
-                content: svgEl.innerHTML,
-                viewBox: svgEl.getAttribute('viewBox') || '0 0 100 100',
-                width: width || 100,
-                height: height || 100
+            const codes = {
+                0:  ['☀️','Ясно'],
+                1:  ['🌤️','Преимущественно ясно'],
+                2:  ['⛅','Переменная облачность'],
+                3:  ['☁️','Пасмурно'],
+                45: ['🌫️','Туман'], 48: ['🌫️','Изморозь'],
+                51: ['🌦️','Лёгкая морось'], 53: ['🌦️','Морось'], 55: ['🌦️','Сильная морось'],
+                56: ['🌧️','Ледяная морось'], 57: ['🌧️','Ледяная морось'],
+                61: ['🌧️','Небольшой дождь'], 63: ['🌧️','Дождь'], 65: ['🌧️','Сильный дождь'],
+                66: ['🌧️','Ледяной дождь'], 67: ['🌧️','Ледяной дождь'],
+                71: ['🌨️','Небольшой снег'], 73: ['🌨️','Снег'], 75: ['❄️','Сильный снег'],
+                77: ['🌨️','Снежная крупа'],
+                80: ['🌦️','Ливень'], 81: ['🌦️','Ливень'], 82: ['⛈️','Сильный ливень'],
+                85: ['🌨️','Снегопад'], 86: ['🌨️','Сильный снегопад'],
+                95: ['⛈️','Гроза'], 96: ['⛈️','Гроза с градом'], 99: ['⛈️','Гроза с градом'],
             };
-        }
 
-        // Переключение режимов
-        function setMode(mode) {
-            currentMode = mode;
-            document.getElementById('tab-pure').classList.toggle('active', mode === 'pure');
-            document.getElementById('tab-gen').classList.toggle('active', mode === 'generator');
-            document.getElementById('mode-pure').style.display = mode === 'pure' ? 'block' : 'none';
-            document.getElementById('mode-generator').style.display = mode === 'generator' ? 'block' : 'none';
-            renderScene();
-        }
+            function render(temp, code, city) {
+                const [icon, desc] = codes[code] || ['🌡️','—'];
+                wxEl.innerHTML = `
+                    <div class="wx-icon">${icon}</div>
+                    <div class="wx-temp">${Math.round(temp)}°</div>
+                    <div class="wx-meta">
+                        <span class="wx-desc">${desc}</span>
+                        <span class="wx-city">📍 ${city || '—'}</span>
+                    </div>`;
+            }
 
-        // Загрузка SVG (Готовый макет)
-        document.getElementById('pureSvgInput').addEventListener('change', function(e) {
-            const file = e.target.files[0]; 
-            if (!file) return;
-            document.getElementById('pure-svg-label').innerText = `Загрузка: ${file.name}`;
-            
-            const reader = new FileReader(); 
-            reader.onload = function(e) {
+            function fail(msg) {
+                wxEl.innerHTML = `<div class="wx-loading">${msg}</div>`;
+            }
+
+            async function fetchWeather(lat, lon, cityHint) {
                 try {
-                    pureFullSVG = normalizeSvgSource(e.target.result).markup;
-                    document.getElementById('pure-svg-label').innerText = `✅ ${file.name}`;
-                    renderScene();
-                } catch (err) {
-                    pureFullSVG = null;
-                    document.getElementById('pure-svg-label').innerText = '+ Загрузить макет (.svg)';
-                    alert(err.message);
-                }
-            }; 
-            reader.onerror = () => alert('Не удалось прочитать файл.');
-            reader.readAsText(file);
-        });
-
-        // Загрузка Ассетов для генератора
-        document.getElementById('fontInput').addEventListener('change', function(e) {
-            const file = e.target.files[0]; if (!file) return;
-            document.getElementById('font-name-label').innerText = '✅ Шрифт загружен';
-            const reader = new FileReader(); reader.onload = function(ev) {
-                customFontDataUrl = ev.target.result;
-                const newStyle = document.createElement('style');
-                newStyle.appendChild(document.createTextNode(`@font-face { font-family: 'CustomFont'; src: url('${customFontDataUrl}'); }`));
-                document.head.appendChild(newStyle);
-                document.documentElement.style.setProperty('--font-sticker', "'CustomFont', sans-serif");
-                renderScene();
-            }; reader.readAsDataURL(file);
-        });
-
-        document.getElementById('customShapeInput').addEventListener('change', function(e) {
-            const file = e.target.files[0]; if (!file) return;
-            document.getElementById('svg-name-label').innerText = `Загрузка: ${file.name}`;
-            const reader = new FileReader(); reader.onload = function(e) {
-                try {
-                    const svg = normalizeSvgSource(e.target.result);
-                    customBgSVG = { viewBox: svg.viewBox, content: svg.content };
-                    document.getElementById('svg-name-label').innerText = `✅ ${file.name}`;
-                    renderScene();
-                } catch (err) {
-                    customBgSVG = null;
-                    document.getElementById('svg-name-label').innerText = '💠 SVG Фон';
-                    alert(err.message);
-                }
-            }; reader.readAsText(file);
-        });
-
-        // РЕНДЕР СЦЕНЫ
-        function renderScene() {
-            target.innerHTML = '';
-            target.style.background = 'transparent';
-            target.style.borderRadius = '';
-
-            if (currentMode === 'generator') {
-                const text = document.getElementById('gText').value.replace(/\\n/g, '\n');
-                const bg = document.getElementById('gBg').value;
-                const tc = document.getElementById('gTc').value;
-                const fs = document.getElementById('gFs').value;
-                const pad = parseInt(document.getElementById('gPad').value, 10);
-                const stretch = parseInt(document.getElementById('gStretch').value, 10);
-                const padBottom = parseInt(document.getElementById('gPadBottom').value, 10);
-                const kerning = document.getElementById('gKerning').value;
-                const spacing = document.getElementById('gSpacing').value;
-                const px = pad;
-                const py = Math.round(pad * 0.58);
-                const { offX, offY } = generatorPreset;
-
-                document.getElementById('v-fs').innerText = fs + 'px';
-                document.getElementById('v-pad').innerText = pad + 'px';
-                document.getElementById('v-stretch').innerText = stretch + '%';
-                document.getElementById('v-pad-bottom').innerText = padBottom + 'px';
-                document.getElementById('v-kerning').innerText = kerning + 'px';
-                document.getElementById('v-spacing').innerText = spacing;
-                document.documentElement.style.setProperty('--custom-svg-fill', bg);
-
-                if (customBgSVG) {
-                    const bgLayer = document.createElement('div');
-                    bgLayer.id = 'custom-svg-layer';
-                    bgLayer.innerHTML = `<svg viewBox="${customBgSVG.viewBox}" preserveAspectRatio="none">${customBgSVG.content}</svg>`;
-                    target.appendChild(bgLayer);
-                } else {
-                    target.style.background = bg;
-                    target.style.borderRadius = '200px';
-                }
-
-                const contentLayer = document.createElement('div');
-                contentLayer.id = 'content-layer';
-                contentLayer.style.color = tc;
-                contentLayer.style.fontSize = fs + 'px';
-                contentLayer.style.padding = `${py}px ${px}px ${Math.max(0, py + padBottom)}px`;
-                contentLayer.style.transform = `translate(${offX}px, ${offY}px)`;
-
-                const textLayer = document.createElement('span');
-                textLayer.id = 'text-layer';
-                textLayer.textContent = text;
-                textLayer.style.letterSpacing = kerning + 'px';
-                textLayer.style.lineHeight = spacing;
-                textLayer.style.transform = `scaleX(${stretch / 100})`;
-                contentLayer.appendChild(textLayer);
-                target.appendChild(contentLayer);
-            } else {
-                if (pureFullSVG) {
-                    target.innerHTML = `<div id="pure-svg-layer">${pureFullSVG}</div>`;
-                } else {
-                    target.innerHTML = `<div id="pure-svg-layer"><div style="padding: 40px 50px; background: #fff; border-radius: 20px; font-weight: 600; color: #080808; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center;">Загрузите SVG-макет в панели слева 👉</div></div>`;
-                }
-            }
-            apply3D();
-        }
-
-        // Подсветка активного пресета
-        function highlightGenPreset(name) {
-            document.querySelectorAll('[data-gen-preset]').forEach(btn => {
-                btn.classList.toggle('is-active', btn.dataset.genPreset === (name || ''));
-            });
-        }
-        function highlightViewPreset(name) {
-            document.querySelectorAll('[data-view-preset]').forEach(btn => {
-                btn.classList.toggle('is-active', btn.dataset.viewPreset === (name || ''));
-            });
-        }
-
-        // Применение ракурса (Пресеты)
-        window.applyPreset = function(rx, ry, persp, scale, name) {
-            document.getElementById('sRx').value = rx;
-            document.getElementById('sRy').value = ry;
-            document.getElementById('sPersp').value = persp;
-            document.getElementById('sScale').value = scale;
-            highlightViewPreset(name);
-            apply3D();
-        }
-
-        window.applyGeneratorPreset = function(name) {
-            const preset = GENERATOR_PRESETS[name] || GENERATOR_PRESETS.balanced;
-            generatorPreset = { ...preset };
-            document.getElementById('gFs').value = preset.fs;
-            document.getElementById('gPad').value = preset.pad;
-            document.getElementById('gStretch').value = preset.stretch;
-            document.getElementById('gPadBottom').value = preset.padBottom;
-            document.getElementById('gKerning').value = preset.kerning;
-            document.getElementById('gSpacing').value = preset.spacing;
-            highlightGenPreset(name);
-            renderScene();
-        }
-
-        // Логика 3D (Правильная архитектура: perspective на родителе, rotate на потомке)
-        function apply3D() {
-            const p = document.getElementById('sPersp').value;
-            const rx = document.getElementById('sRx').value;
-            const ry = document.getElementById('sRy').value;
-            const scale = document.getElementById('sScale').value;
-
-            document.getElementById('v-persp').innerText = p + 'px';
-            document.getElementById('v-rx').innerText = rx + '°';
-            document.getElementById('v-ry').innerText = ry + '°';
-            document.getElementById('v-scale').innerText = parseFloat(scale).toFixed(1) + 'x';
-
-            exportContainer.style.perspective = p + 'px';
-            wrapper.style.transform = `scale(${scale}) rotateX(${rx}deg) rotateY(${ry}deg)`;
-
-            // После смены трансформа надо подвинуть рамку «Область экспорта».
-            // requestAnimationFrame — чтобы браузер успел применить transform до измерений.
-            requestAnimationFrame(updateExportFrame);
-        }
-
-        // Визуальная рамка «Область экспорта»: показывает на превью что именно попадёт в файл.
-        function updateExportFrame() {
-            const frame = document.getElementById('export-frame');
-            const viewport = document.querySelector('.viewport');
-            if (!frame || !viewport || !wrapper) return;
-
-            const vRect = viewport.getBoundingClientRect();
-            const wRect = wrapper.getBoundingClientRect();
-
-            if (!wRect.width || !wRect.height || (currentMode === 'pure' && !pureFullSVG)) {
-                frame.classList.remove('is-visible');
-                return;
-            }
-
-            const pad = EXPORT_PADDING;
-            frame.classList.add('is-visible');
-            frame.style.left = (wRect.left - vRect.left - pad) + 'px';
-            frame.style.top  = (wRect.top  - vRect.top  - pad) + 'px';
-            frame.style.width  = (wRect.width  + pad * 2) + 'px';
-            frame.style.height = (wRect.height + pad * 2) + 'px';
-        }
-
-        window.addEventListener('resize', () => requestAnimationFrame(updateExportFrame));
-
-        // Слушатели ползунков
-        ['gText', 'gFs', 'gPad', 'gStretch', 'gPadBottom', 'gKerning', 'gSpacing'].forEach(id => {
-            const el = document.getElementById(id);
-            el.addEventListener('input', renderScene);
-            el.addEventListener('input', () => highlightGenPreset(null));
-        });
-        ['sPersp', 'sRx', 'sRy', 'sScale'].forEach(id => {
-            const el = document.getElementById(id);
-            el.addEventListener('input', apply3D);
-            el.addEventListener('input', () => highlightViewPreset(null));
-        });
-
-        // ============ ЭКСПОРТ ============
-        // Стратегия:
-        //  1) PNG: рендерим ПЛОСКИЙ стикер в высокое разрешение (SVG → canvas для pure-режима,
-        //     dom-to-image на flat target для генератора). Потом сами применяем 3D-перспективу через
-        //     сеточный triangle-mesh varp на 2D-canvas. Так мы не зависим от поддержки 3D в foreignObject.
-        //  2) SVG: настоящий вектор. В pure-режиме — исходный SVG как есть. В генераторе — строим
-        //     SVG из <rect>/<text> (а не foreignObject), при необходимости встраиваем загруженный шрифт.
-
-        const WARP_GRID = 32; // подразбиение сетки для перспективного варпа
-        const SVG_NS = 'http://www.w3.org/2000/svg';
-
-        function downloadBlob(filename, content, type) {
-            const blob = new Blob([content], { type });
-            const url = URL.createObjectURL(blob);
-            triggerDownload(filename, url);
-            setTimeout(() => URL.revokeObjectURL(url), 1500);
-        }
-
-        function triggerDownload(filename, href) {
-            const link = document.createElement('a');
-            link.download = filename;
-            link.href = href;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-        }
-
-        function setExportBusy(isBusy) {
-            document.getElementById('btnPng').disabled = isBusy;
-            document.getElementById('btnSvg').disabled = isBusy;
-        }
-
-        function loadImage(src) {
-            return new Promise((resolve, reject) => {
-                const img = new Image();
-                img.onload = () => resolve(img);
-                img.onerror = () => reject(new Error('Не удалось подготовить изображение для экспорта.'));
-                img.src = src;
-            });
-        }
-
-        async function waitForReady() {
-            if (document.fonts && document.fonts.ready) {
-                try { await document.fonts.ready; } catch (e) { /* noop */ }
-            }
-            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-        }
-
-        function escapeXml(s) {
-            return String(s).replace(/[<>&'"]/g, c => ({ '<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'})[c]);
-        }
-        function escapeXmlAttr(s) { return escapeXml(s); }
-
-        // === Плоский раст: ровный, без 3D ===
-        // Pure-режим: исходный SVG → Image (Blob URL) → canvas.
-        // Генератор: рисуем НАТИВНО на canvas теми же параметрами что и превью,
-        //            никакого dom-to-image — берём напрямую CSS-значения и пишем
-        //            прямоугольник + текст 1-в-1. Это гарантирует пиксель-в-пиксель.
-        function drawRoundedRectPath(ctx, x, y, w, h, r) {
-            r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
-            ctx.beginPath();
-            ctx.moveTo(x + r, y);
-            ctx.lineTo(x + w - r, y);
-            ctx.arcTo(x + w, y, x + w, y + r, r);
-            ctx.lineTo(x + w, y + h - r);
-            ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
-            ctx.lineTo(x + r, y + h);
-            ctx.arcTo(x, y + h, x, y + h - r, r);
-            ctx.lineTo(x, y + r);
-            ctx.arcTo(x, y, x + r, y, r);
-            ctx.closePath();
-        }
-
-        function getStickerFontFamily() {
-            const cl = target.querySelector('#content-layer');
-            if (cl) {
-                const ff = getComputedStyle(cl).fontFamily;
-                if (ff && ff.trim()) return ff;
-            }
-            const cssVar = getComputedStyle(document.documentElement).getPropertyValue('--font-sticker').trim();
-            return cssVar || "'Onest', sans-serif";
-        }
-
-        function stripFillAttrsInSvgInner(svgInner) {
-            return svgInner.replace(/(<(?:path|rect|polygon|circle|ellipse|polyline|line|g)\b[^>]*?)\sfill\s*=\s*("[^"]*"|'[^']*')/gi, '$1');
-        }
-
-        async function drawCustomBgToCtx(ctx, W, H, bgColor) {
-            const inner = stripFillAttrsInSvgInner(customBgSVG.content);
-            const svgString = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="${SVG_NS}" viewBox="${customBgSVG.viewBox}" width="${W}" height="${H}" preserveAspectRatio="none" fill="${bgColor}">${inner}</svg>`;
-            const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            try {
-                const img = await loadImage(url);
-                ctx.drawImage(img, 0, 0, W, H);
-            } finally {
-                setTimeout(() => URL.revokeObjectURL(url), 1500);
-            }
-        }
-
-        async function drawGeneratorFlat(ctx, W, H) {
-            const text = document.getElementById('gText').value.replace(/\\n/g, '\n');
-            const bg = document.getElementById('gBg').value;
-            const tc = document.getElementById('gTc').value;
-            const fs = parseFloat(document.getElementById('gFs').value);
-            const pad = parseFloat(document.getElementById('gPad').value);
-            const stretch = parseFloat(document.getElementById('gStretch').value) / 100;
-            const padBottom = parseFloat(document.getElementById('gPadBottom').value);
-            const kerning = parseFloat(document.getElementById('gKerning').value);
-            const spacing = parseFloat(document.getElementById('gSpacing').value);
-            const { offX = 0, offY = 0 } = generatorPreset;
-
-            // Фон
-            if (customBgSVG) {
-                await drawCustomBgToCtx(ctx, W, H, bg);
-            } else {
-                const r = Math.min(200, Math.min(W, H) / 2);
-                drawRoundedRectPath(ctx, 0, 0, W, H, r);
-                ctx.fillStyle = bg;
-                ctx.fill();
-            }
-
-            // Текст
-            const fontFamily = getStickerFontFamily();
-            ctx.fillStyle = tc;
-            ctx.font = `900 ${fs}px ${fontFamily}`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            try { ctx.letterSpacing = kerning + 'px'; } catch (e) { /* old browsers */ }
-
-            const lines = text.split('\n');
-            const lineHeight = fs * spacing;
-            const totalH = lineHeight * lines.length;
-            const py = Math.round(pad * 0.58);
-            const top = py;
-            const bottom = H - Math.max(0, py + padBottom);
-            const cx = W / 2 + offX;
-            const cy = (top + bottom) / 2 + offY;
-
-            ctx.save();
-            ctx.translate(cx, cy);
-            if (Math.abs(stretch - 1) > 1e-3) ctx.scale(stretch, 1);
-            ctx.translate(-cx, -cy);
-
-            lines.forEach((line, i) => {
-                const y = cy - totalH / 2 + lineHeight * (i + 0.5);
-                ctx.fillText(line, cx, y);
-            });
-            ctx.restore();
-        }
-
-        // Снимаем именно тот плоский стикер что видно на экране (без 3D).
-        // Главное — берём пиксели через html-to-image, который рендерит DOM теми же CSS-правилами
-        // что и сам браузер. Это даёт WYSIWYG для генератор-режима и для уже загруженного SVG.
-        // На случай если CDN библиотеки отвалится, есть fallback на ручной рендер.
-        async function rasterizeFlatTarget() {
-            await waitForReady();
-
-            if (currentMode === 'pure' && !pureFullSVG) {
-                throw new Error('Сначала загрузите SVG-макет.');
-            }
-
-            const rect = target.getBoundingClientRect();
-            const W = Math.max(1, Math.ceil(rect.width));
-            const H = Math.max(1, Math.ceil(rect.height));
-            const scale = EXPORT_SCALE;
-
-            // Основной путь: html-to-image (точное CSS-рендеринг).
-            if (typeof htmlToImage !== 'undefined' && htmlToImage && typeof htmlToImage.toCanvas === 'function') {
-                try {
-                    const captured = await htmlToImage.toCanvas(target, {
-                        pixelRatio: scale,
-                        cacheBust: true,
-                        // Никакого backgroundColor — иначе зальёт прозрачный фон вокруг плашки.
-                        skipFonts: false
-                    });
-                    // html-to-image иногда возвращает canvas размера W*scale × H*scale, иногда чуть больше.
-                    // Нормализуем к строго W*scale × H*scale чтобы дальше варп считал правильные UV.
-                    const canvas = document.createElement('canvas');
-                    canvas.width = W * scale;
-                    canvas.height = H * scale;
-                    const ctx = canvas.getContext('2d');
-                    ctx.imageSmoothingEnabled = true;
-                    ctx.imageSmoothingQuality = 'high';
-                    ctx.drawImage(captured, 0, 0, canvas.width, canvas.height);
-                    return { canvas, cssW: W, cssH: H };
+                    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code`;
+                    const r = await fetch(url);
+                    if (!r.ok) throw new Error('weather');
+                    const data = await r.json();
+                    const cur = data.current;
+                    let city = cityHint;
+                    if (!city) city = await reverseGeocode(lat, lon);
+                    render(cur.temperature_2m, cur.weather_code, city);
                 } catch (e) {
-                    console.warn('html-to-image не сработал, переключаюсь на ручной рендер:', e);
+                    fail('Погода недоступна');
                 }
             }
 
-            // Fallback (если CDN не доступен или html-to-image кинул ошибку).
-            const canvas = document.createElement('canvas');
-            canvas.width = W * scale;
-            canvas.height = H * scale;
-            const ctx = canvas.getContext('2d');
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-
-            if (currentMode === 'pure') {
-                const blob = new Blob([pureFullSVG], { type: 'image/svg+xml;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
+            async function reverseGeocode(lat, lon) {
                 try {
-                    const img = await loadImage(url);
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                } finally {
-                    setTimeout(() => URL.revokeObjectURL(url), 1500);
-                }
-                return { canvas, cssW: W, cssH: H };
+                    const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ru`);
+                    const d = await r.json();
+                    return d.city || d.locality || d.principalSubdivision || '';
+                } catch (e) { return ''; }
             }
 
-            ctx.save();
-            ctx.scale(scale, scale);
-            await drawGeneratorFlat(ctx, W, H);
-            ctx.restore();
-            return { canvas, cssW: W, cssH: H };
-        }
-
-        // === Проекция точки через rotateY → rotateX → scale → perspective divide ===
-        function getTransformSettings() {
-            return {
-                perspective: Number(document.getElementById('sPersp').value) || 800,
-                rx: (Number(document.getElementById('sRx').value) || 0) * Math.PI / 180,
-                ry: (Number(document.getElementById('sRy').value) || 0) * Math.PI / 180,
-                scale: Number(document.getElementById('sScale').value) || 1
-            };
-        }
-
-        function projectPoint(u, v, W, H, s) {
-            let x = (u - W / 2) * s.scale;
-            let y = (v - H / 2) * s.scale;
-            let z = 0;
-
-            // rotateY
-            const cosY = Math.cos(s.ry), sinY = Math.sin(s.ry);
-            let nx = x * cosY + z * sinY;
-            let nz = -x * sinY + z * cosY;
-            x = nx; z = nz;
-
-            // rotateX
-            const cosX = Math.cos(s.rx), sinX = Math.sin(s.rx);
-            const ny = y * cosX - z * sinX;
-            nz = y * sinX + z * cosX;
-            y = ny; z = nz;
-
-            // perspective divide (как в CSS)
-            const p = Math.max(50, s.perspective);
-            const factor = p / Math.max(1, p - z);
-            return { x: x * factor, y: y * factor };
-        }
-
-        // Сам варп — рисуем 2*N*N маленьких треугольников с аффинным отображением,
-        // что суммарно приближает истинную перспективную проекцию.
-        function warpToPerspective(flat) {
-            const { canvas: src, cssW, cssH } = flat;
-            const settings = getTransformSettings();
-            const grid = WARP_GRID;
-
-            // Спроецируем узлы сетки в CSS-пиксельном пространстве
-            const verts = [];
-            for (let j = 0; j <= grid; j++) {
-                const row = [];
-                for (let i = 0; i <= grid; i++) {
-                    const u = (i / grid) * cssW;
-                    const v = (j / grid) * cssH;
-                    row.push(projectPoint(u, v, cssW, cssH, settings));
-                }
-                verts.push(row);
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    pos => fetchWeather(pos.coords.latitude, pos.coords.longitude),
+                    () => { fetchWeather(55.7558, 37.6173, 'Москва'); },
+                    { timeout: 8000, maximumAge: 600000 }
+                );
+            } else {
+                fetchWeather(55.7558, 37.6173, 'Москва');
             }
-
-            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-            for (const row of verts) for (const p of row) {
-                if (p.x < minX) minX = p.x;
-                if (p.y < minY) minY = p.y;
-                if (p.x > maxX) maxX = p.x;
-                if (p.y > maxY) maxY = p.y;
-            }
-
-            const padCss = EXPORT_PADDING;
-            const outCssW = Math.ceil(maxX - minX) + padCss * 2;
-            const outCssH = Math.ceil(maxY - minY) + padCss * 2;
-            const offCssX = -minX + padCss;
-            const offCssY = -minY + padCss;
-
-            const outScale = EXPORT_SCALE;
-            const out = document.createElement('canvas');
-            out.width = Math.max(1, outCssW * outScale);
-            out.height = Math.max(1, outCssH * outScale);
-            const ctx = out.getContext('2d');
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-
-            // Source pixel sизе соответствует cssW*outScale × cssH*outScale (rasterizeFlatTarget)
-            const sxScale = src.width / cssW;
-            const syScale = src.height / cssH;
-
-            for (let j = 0; j < grid; j++) {
-                for (let i = 0; i < grid; i++) {
-                    const u0c = (i / grid) * cssW;
-                    const v0c = (j / grid) * cssH;
-                    const u1c = ((i + 1) / grid) * cssW;
-                    const v1c = ((j + 1) / grid) * cssH;
-
-                    const su0 = u0c * sxScale, sv0 = v0c * syScale;
-                    const su1 = u1c * sxScale, sv1 = v1c * syScale;
-
-                    const tl = verts[j][i],     tr = verts[j][i + 1];
-                    const bl = verts[j + 1][i], br = verts[j + 1][i + 1];
-
-                    const dtlX = (tl.x + offCssX) * outScale, dtlY = (tl.y + offCssY) * outScale;
-                    const dtrX = (tr.x + offCssX) * outScale, dtrY = (tr.y + offCssY) * outScale;
-                    const dblX = (bl.x + offCssX) * outScale, dblY = (bl.y + offCssY) * outScale;
-                    const dbrX = (br.x + offCssX) * outScale, dbrY = (br.y + offCssY) * outScale;
-
-                    drawWarpedTriangle(ctx, src,
-                        su0, sv0, su1, sv0, su0, sv1,
-                        dtlX, dtlY, dtrX, dtrY, dblX, dblY
-                    );
-                    drawWarpedTriangle(ctx, src,
-                        su1, sv0, su1, sv1, su0, sv1,
-                        dtrX, dtrY, dbrX, dbrY, dblX, dblY
-                    );
-                }
-            }
-
-            return out;
-        }
-
-        // Аффинное отображение исходного треугольника на целевой через clip+transform+drawImage.
-        // Клип-треугольник расширяем наружу от центроида на FATTEN пикселей чтобы соседние ячейки
-        // перекрывались и швы между ними не светились на финальном PNG.
-        const TRIANGLE_FATTEN = 1.5;
-        function drawWarpedTriangle(ctx, src,
-            sx0, sy0, sx1, sy1, sx2, sy2,
-            dx0, dy0, dx1, dy1, dx2, dy2) {
-            const denom = (sx1 - sx0) * (sy2 - sy0) - (sx2 - sx0) * (sy1 - sy0);
-            if (Math.abs(denom) < 1e-9) return;
-            const a = ((dx1 - dx0) * (sy2 - sy0) - (dx2 - dx0) * (sy1 - sy0)) / denom;
-            const c = ((dx2 - dx0) * (sx1 - sx0) - (dx1 - dx0) * (sx2 - sx0)) / denom;
-            const e = dx0 - a * sx0 - c * sy0;
-            const b = ((dy1 - dy0) * (sy2 - sy0) - (dy2 - dy0) * (sy1 - sy0)) / denom;
-            const d = ((dy2 - dy0) * (sx1 - sx0) - (dy1 - dy0) * (sx2 - sx0)) / denom;
-            const f = dy0 - b * sx0 - d * sy0;
-
-            // Расширяем каждый угол от центроида на заданное число пикселей наружу.
-            const cx = (dx0 + dx1 + dx2) / 3;
-            const cy = (dy0 + dy1 + dy2) / 3;
-            const expand = (x, y) => {
-                const vx = x - cx, vy = y - cy;
-                const len = Math.hypot(vx, vy) || 1;
-                return [x + vx / len * TRIANGLE_FATTEN, y + vy / len * TRIANGLE_FATTEN];
-            };
-            const [fx0, fy0] = expand(dx0, dy0);
-            const [fx1, fy1] = expand(dx1, dy1);
-            const [fx2, fy2] = expand(dx2, dy2);
-
-            ctx.save();
-            ctx.beginPath();
-            ctx.moveTo(fx0, fy0);
-            ctx.lineTo(fx1, fy1);
-            ctx.lineTo(fx2, fy2);
-            ctx.closePath();
-            ctx.clip();
-
-            ctx.setTransform(a, b, c, d, e, f);
-            ctx.drawImage(src, 0, 0);
-            ctx.setTransform(1, 0, 0, 1, 0, 0);
-            ctx.restore();
-        }
-
-        // === Helpers: canvas → Blob/data-URL ===
-        // toBlob надёжнее чем toDataURL: не упирается в string-лимит браузера, не возвращает
-        // мусорные 'data:,' при больших полотнах, и даёт корректный размер файла.
-        function canvasToBlob(canvas, type, quality) {
-            return new Promise((resolve, reject) => {
-                if (!canvas || !canvas.width || !canvas.height) {
-                    reject(new Error('Полотно для экспорта пустое.'));
-                    return;
-                }
-                try {
-                    canvas.toBlob((blob) => {
-                        if (blob && blob.size > 0) resolve(blob);
-                        else reject(new Error('Не удалось преобразовать полотно в файл.'));
-                    }, type || 'image/png', quality);
-                } catch (e) { reject(e); }
-            });
-        }
-
-        function blobToDataUrl(blob) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = () => reject(reader.error || new Error('Не удалось прочитать blob.'));
-                reader.readAsDataURL(blob);
-            });
-        }
-
-        // Готовим перспективный 3D-варп — общий шаг для PNG и SVG.
-        async function buildPerspectiveCanvas() {
-            const flat = await rasterizeFlatTarget();
-            if (!flat || !flat.canvas || !flat.canvas.width || !flat.canvas.height) {
-                throw new Error('Не удалось подготовить плоский макет (пустое полотно).');
-            }
-            const warped = warpToPerspective(flat);
-            if (!warped || warped.width < 4 || warped.height < 4) {
-                throw new Error('Стикер слишком мал — нечего экспортировать.');
-            }
-            return warped;
-        }
-
-        // === PNG ===
-        async function exportScenePng() {
-            const warped = await buildPerspectiveCanvas();
-            const blob = await canvasToBlob(warped, 'image/png');
-            const url = URL.createObjectURL(blob);
-            triggerDownload(`Sber-Warper-${Date.now()}.png`, url);
-            setTimeout(() => URL.revokeObjectURL(url), 2000);
-        }
-
-        // === SVG: настоящий вектор-меш с 3D-перспективой ===
-        // SVG в принципе не поддерживает projective transform (только 2D affine, 6 параметров),
-        // поэтому «настоящую» перспективу делаем сеткой маленьких треугольников: для каждой ячейки
-        // меша считаем тот же аффинный матричный переход что и в PNG-варпе, и применяем его к одному
-        // встроенному <image> с плоским растром стикера. Каждая ячейка ограничена своим <clipPath>.
-        // На выходе получается реальный SVG-файл, который во всех современных вьюверах рендерится
-        // ровно как превью на странице.
-        function buildAffineMatrix(sx0, sy0, sx1, sy1, sx2, sy2, dx0, dy0, dx1, dy1, dx2, dy2) {
-            const denom = (sx1 - sx0) * (sy2 - sy0) - (sx2 - sx0) * (sy1 - sy0);
-            if (Math.abs(denom) < 1e-9) return null;
-            const a = ((dx1 - dx0) * (sy2 - sy0) - (dx2 - dx0) * (sy1 - sy0)) / denom;
-            const c = ((dx2 - dx0) * (sx1 - sx0) - (dx1 - dx0) * (sx2 - sx0)) / denom;
-            const e = dx0 - a * sx0 - c * sy0;
-            const b = ((dy1 - dy0) * (sy2 - sy0) - (dy2 - dy0) * (sy1 - sy0)) / denom;
-            const d = ((dy2 - dy0) * (sx1 - sx0) - (dy1 - dy0) * (sx2 - sx0)) / denom;
-            const f = dy0 - b * sx0 - d * sy0;
-            return [a, b, c, d, e, f];
-        }
-
-        // Сетка для SVG-варпа делается мельче чем для PNG: меньше клеток → SVG-файл меньше,
-        // и при умеренных углах перспективы аппроксимация всё равно практически неотличима.
-        const SVG_WARP_GRID = 18;
-
-        async function exportSceneSvg() {
-            const flat = await rasterizeFlatTarget();
-            if (!flat || !flat.canvas.width || !flat.canvas.height) {
-                throw new Error('Не удалось подготовить макет для SVG.');
-            }
-            const { cssW, cssH, canvas: flatCanvas } = flat;
-
-            // Один плоский растр стикера встраиваем в SVG как самостоятельный <image>.
-            // Все ячейки меша ссылаются на него через <use> + transform/clip.
-            const flatBlob = await canvasToBlob(flatCanvas, 'image/png');
-            const flatDataUrl = await blobToDataUrl(flatBlob);
-
-            const settings = getTransformSettings();
-            const grid = SVG_WARP_GRID;
-
-            const verts = [];
-            for (let j = 0; j <= grid; j++) {
-                const row = [];
-                for (let i = 0; i <= grid; i++) {
-                    row.push(projectPoint((i / grid) * cssW, (j / grid) * cssH, cssW, cssH, settings));
-                }
-                verts.push(row);
-            }
-
-            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-            for (const row of verts) for (const p of row) {
-                if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y;
-                if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y;
-            }
-
-            const pad = EXPORT_PADDING;
-            const outW = Math.ceil(maxX - minX + pad * 2);
-            const outH = Math.ceil(maxY - minY + pad * 2);
-            const offX = -minX + pad, offY = -minY + pad;
-
-            if (outW < 4 || outH < 4) {
-                throw new Error('Стикер слишком мал — нечего экспортировать.');
-            }
-
-            // Собираем определения clip-path и используемые ячейки.
-            const fmt = (n) => Number(n.toFixed(3));
-            const clipParts = [];
-            const useParts = [];
-            let nextId = 0;
-
-            for (let j = 0; j < grid; j++) {
-                for (let i = 0; i < grid; i++) {
-                    const u0c = (i / grid) * cssW;
-                    const v0c = (j / grid) * cssH;
-                    const u1c = ((i + 1) / grid) * cssW;
-                    const v1c = ((j + 1) / grid) * cssH;
-
-                    const tl = verts[j][i],     tr = verts[j][i + 1];
-                    const bl = verts[j + 1][i], br = verts[j + 1][i + 1];
-
-                    const dtl = [tl.x + offX, tl.y + offY];
-                    const dtr = [tr.x + offX, tr.y + offY];
-                    const dbl = [bl.x + offX, bl.y + offY];
-                    const dbr = [br.x + offX, br.y + offY];
-
-                    const tris = [
-                        { sx: [u0c, u1c, u0c], sy: [v0c, v0c, v1c], d: [dtl, dtr, dbl] },
-                        { sx: [u1c, u1c, u0c], sy: [v0c, v1c, v1c], d: [dtr, dbr, dbl] }
-                    ];
-
-                    for (const t of tris) {
-                        const m = buildAffineMatrix(
-                            t.sx[0], t.sy[0], t.sx[1], t.sy[1], t.sx[2], t.sy[2],
-                            t.d[0][0], t.d[0][1], t.d[1][0], t.d[1][1], t.d[2][0], t.d[2][1]
-                        );
-                        if (!m) continue;
-                        // Слегка расширяем клип чтобы не было видимых швов между треугольниками.
-                        const cxT = (t.d[0][0] + t.d[1][0] + t.d[2][0]) / 3;
-                        const cyT = (t.d[0][1] + t.d[1][1] + t.d[2][1]) / 3;
-                        const fatten = 0.75;
-                        const pts = t.d.map(([x, y]) => {
-                            const vx = x - cxT, vy = y - cyT;
-                            const len = Math.hypot(vx, vy) || 1;
-                            return `${fmt(x + vx / len * fatten)},${fmt(y + vy / len * fatten)}`;
-                        }).join(' ');
-
-                        const id = 'c' + (nextId++);
-                        clipParts.push(`<clipPath id="${id}"><polygon points="${pts}"/></clipPath>`);
-                        useParts.push(`<g clip-path="url(#${id})"><use href="#flat" transform="matrix(${m.map(fmt).join(' ')})"/></g>`);
-                    }
-                }
-            }
-
-            const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="${SVG_NS}" xmlns:xlink="http://www.w3.org/1999/xlink" width="${outW}" height="${outH}" viewBox="0 0 ${outW} ${outH}">
-  <defs>
-    <symbol id="flat" overflow="visible">
-      <image x="0" y="0" width="${cssW}" height="${cssH}" preserveAspectRatio="none" href="${flatDataUrl}" xlink:href="${flatDataUrl}"/>
-    </symbol>
-    ${clipParts.join('\n    ')}
-  </defs>
-  ${useParts.join('\n  ')}
-</svg>`;
-            downloadBlob(`Sber-Warper-${Date.now()}.svg`, svg, 'image/svg+xml;charset=utf-8');
-        }
-
-        document.getElementById('btnPng').addEventListener('click', async () => {
-            setExportBusy(true);
-            try {
-                await exportScenePng();
-            } catch (err) {
-                console.error(err);
-                alert('Ошибка экспорта PNG: ' + (err && err.message ? err.message : err));
-            } finally {
-                setExportBusy(false);
-            }
-        });
-
-        document.getElementById('btnSvg').addEventListener('click', async () => {
-            setExportBusy(true);
-            try {
-                await exportSceneSvg();
-            } catch (err) {
-                console.error(err);
-                alert('Ошибка экспорта SVG: ' + (err && err.message ? err.message : err));
-            } finally {
-                setExportBusy(false);
-            }
-        });
-
-        // Инициализация
-        setMode('pure');
-        apply3D();
-        // Подсветка дефолтных пресетов
-        highlightGenPreset('balanced');
-        highlightViewPreset('layout');
-        // Показать рамку «Область экспорта» сразу после первой раскладки
-        requestAnimationFrame(updateExportFrame);
+        })();
     </script>
 </body>
 </html>
